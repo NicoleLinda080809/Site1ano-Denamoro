@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosso 1 Ano de Namoro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pangolin&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(rgb(247, 186, 214), #FFE3EC);
+            font-family: 'Pangolin', cursive;
+            font-size: 1vmin;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ===== NOVA CARTA INTERATIVA ===== */
+        .pagina-carta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .carta-container {
+            position: relative;
+            width: 85vmin;
+            max-width: 550px;
+            cursor: pointer;
+            perspective: 1200px;
+            margin-bottom: 5vmin;
+        }
+
+        .envelope-novo {
+            position: relative;
+            width: 100%;
+            height: 55vmin;
+            max-height: 380px;
+            background: #ffb0b9;
+            border-radius: 15px 15px 5px 5px;
+            box-shadow: 0 20px 25px -10px rgba(180, 80, 100, 0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .envelope-novo:active {
+            transform: scale(0.98);
+        }
+
+        .aba {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff9aa8;
+            clip-path: polygon(0% 0%, 100% 0%, 50% 30%);
+            border-radius: 15px 15px 0 0;
+            transition: all 0.6s ease;
+            transform-origin: top;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .carta-interior {
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 85%;
+            background: #fff9f5;
+            border-radius: 12px 12px 8px 8px;
+            padding: 5vmin 4vmin;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform: translateY(0);
+            z-index: 10;
+            border: 2px solid #ffe2e2;
+        }
+
+        .envelope-novo.aberto .aba {
+            transform: rotateX(180deg);
+            pointer-events: none;
+        }
+
+        .envelope-novo.aberto .carta-interior {
+            transform: translateY(-18vmin);
+            box-shadow: 0 -5px 25px rgba(255, 140, 160, 0.2);
+        }
+
+        .fita {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 25px;
+            height: 25px;
+            background: #ffdbdb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff6b8b;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 30;
+        }
+
+        .selo-coracao {
+            background: #ff8a9c;
+            padding: 1.5vmin 3vmin;
+            border-radius: 40px;
+            color: white;
+            font-size: 2.5vmin;
+            margin-bottom: 3vmin;
+            display: inline-block;
+            box-shadow: 0 4px 0 #c45a6a;
+            letter-spacing: 2px;
+        }
+
+        .mensagem-carta {
+            font-size: 3.2vmin;
+            color: #7a4a4f;
+            text-align: center;
+            margin: 2vmin 0;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .assinatura {
+            margin-top: 3vmin;
+            color: #d46a7a;
+            font-size: 2.8vmin;
+            border-top: 2px dashed #ffc0cb;
+            padding-top: 2.5vmin;
+            width: 80%;
+            text-align: center;
+        }
+
+        .instrucao {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(5px);
+            padding: 1.5vmin 3vmin;
+            border-radius: 50px;
+            font-size: 2.2vmin;
+            color: #a15c66;
+            margin-top: 2vmin;
+            display: inline-flex;
+            align-items: center;
+            gap: 1vmin;
+            border: 1px solid white;
+        }
+
+        .btn-meses {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border: none;
+            border-radius: 50px;
+            padding: 1.5vmin 4vmin;
+            color: white;
+            font-family: 'Pangolin', cursive;
+            font-size: 2.5vmin;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 1vmin;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-meses:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ff7b7f, #f8c0b0);
+        }
+
+        .btn-meses:active {
+            transform: translateY(1px);
+        }
+
+        .btn-meses i {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .heart-fall {
+            position: absolute;
+            font-size: 2vmin;
+            color: #ff6b6b;
+            opacity: 0;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.7;
+            }
+        }
+
+        /* ===== SEU CÓDIGO DOS MESES - 100% PRESERVADO ===== */
+        .meses-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b8b, #ff8e8e);
+            padding: 2vmin;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 4vmin;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-meses {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5vmin;
+            padding: 3vmin;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border: none;
+            border-radius: 25px;
+            padding: 1.5vmin 3vmin;
+            color: white;
+            font-family: 'Pangolin', cursive;
+            font-size: 2.2vmin;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(45deg, #ff7b7f, #f8c0b0);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #ff6b8b, #ff5252);
+            transform: scale(1.1);
+        }
+
+        .meses-content {
+            padding: 4vmin;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .mes-container {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 4vmin;
+            margin: 2vmin auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .mes-container.active {
+            display: block;
+        }
+
+        .mes-header {
+            text-align: center;
+            margin-bottom: 3vmin;
+        }
+
+        .mes-title {
+            color: #ff6b8b;
+            font-size: 4vmin;
+            margin-bottom: 1vmin;
+        }
+
+        .mes-subtitle {
+            color: #888;
+            font-size: 2.5vmin;
+        }
+
+        .fotos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2vmin;
+            margin: 3vmin 0;
+        }
+
+        .foto-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #f8c0b0, #ffdde1);
+            aspect-ratio: 1 / 1;
+        }
+
+        .foto-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .memoria-text {
+            background: #fff5f7;
+            padding: 3vmin;
+            border-radius: 15px;
+            margin: 2vmin 0;
+            border-left: 5px solid #ff6b8b;
+        }
+
+        .memoria-text h3 {
+            color: #ff6b8b;
+            margin-bottom: 1vmin;
+            font-size: 3vmin;
+        }
+
+        .memoria-text p {
+            color: #666;
+            font-size: 2.2vmin;
+            line-height: 1.6;
+        }
+
+        .btn-voltar {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border: none;
+            border-radius: 25px;
+            padding: 1.5vmin 4vmin;
+            color: white;
+            font-family: 'Pangolin', cursive;
+            font-size: 2.2vmin;
+            cursor: pointer;
+            margin: 2vmin auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-voltar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .coracoes-mes {
+            text-align: center;
+            margin: 2vmin 0;
+        }
+
+        .coracao {
+            display: inline-block;
+            font-size: 3vmin;
+            margin: 0 0.5vmin;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .coracao:nth-child(2n) {
+            animation-delay: 0.5s;
+        }
+
+        .coracao:nth-child(3n) {
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    
+    <!-- NOVA PÁGINA INICIAL - CARTA INTERATIVA -->
+    <div id="mainPage" style="display: flex; width: 100%; justify-content: center;">
+        <div class="pagina-carta">
+            <div class="carta-container" onclick="this.querySelector('.envelope-novo').classList.toggle('aberto')">
+                <div class="envelope-novo">
+                    <div class="aba"></div>
+                    <div class="fita">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="carta-interior">
+                        <span class="selo-coracao">💌 1 ANO 💌</span>
+                        <h2 class="mensagem-carta" style="font-size: 4vmin; color: #c45e6e;">Meu amor,</h2>
+                        <p class="mensagem-carta" style="font-size: 2.8vmin;">
+                            Este site é uma celebração de 12 meses da nossa história.<br>
+                            Cada dia ao seu lado é um presente.<br>
+                            Você é a pessoa mais especial da minha vida.
+                        </p>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2vmin;">
+                <span class="instrucao">
+                    <i class="fas fa-hand-pointer"></i> Clique no envelope para abrir
+                </span>
+            </div>
+
+            <button class="btn-meses" onclick="mostrarMeses()">
+                <i class="fas fa-heart"></i> Nossa Jornada de 12 Meses <i class="fas fa-heart"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Página dos Meses (100% PRESERVADO) -->
+    <div class="meses-page" id="mesesPage">
+        <header class="header">
+            <h1>🎀 Nossa Jornada de Amor - 12 Meses 🎀</h1>
+        </header>
+
+        <nav class="nav-meses" id="navMeses"></nav>
+        <div class="meses-content" id="mesesContent"></div>
+        <button class="btn-voltar" onclick="voltarParaCarta()">
+            <i class="fas fa-arrow-left"></i> Voltar para a Carta
+        </button>
+    </div>
+
+    <script>
+        // 📸 SUAS FOTOS REAIS - ORGANIZADAS NA ORDEM DOS MESES! 📸
+        const imagens = [
+            "https://i.imgur.com/ecT7gXj.jpeg",   // 01 - Mês 1 Foto 1
+            "https://i.imgur.com/tMBfm0j.jpeg",   // 02 - Mês 1 Foto 2
+            "https://i.imgur.com/e3vVCWo.jpeg",   // 03 - Mês 2 Foto 1
+            "https://i.imgur.com/PO3UTy5.jpeg",   // 04 - Mês 2 Foto 2
+            "https://i.imgur.com/Gr8B1Bh.jpeg",   // 05 - Mês 3 Foto 1
+            "https://i.imgur.com/XAVmixr.jpeg",   // 06 - Mês 3 Foto 2
+            "https://i.imgur.com/23EQNt5.jpeg",   // 07 - Mês 4 Foto 1
+            "https://i.imgur.com/tfIrZxS.jpeg",   // 08 - Mês 4 Foto 2
+            "https://i.imgur.com/pM2KuHt.jpeg",   // 09 - Mês 5 Foto 1
+            "https://i.imgur.com/D6kkLVE.jpeg",  // 10 - Mês 5 Foto 2
+            "https://i.imgur.com/D6kkLVE.jpeg",  // 11 - Mês 6 Foto 1
+            "https://i.imgur.com/B6dSHhG.jpeg",  // 12 - Mês 6 Foto 2
+            "https://i.imgur.com/JV5EMeY.jpeg",  // 13 - Mês 6 Foto 3
+            "https://i.imgur.com/SeI36CE.jpeg",  // 14 - Mês 7 Foto 1
+            "https://i.imgur.com/DWeA7YW.jpeg",  // 15 - Mês 7 Foto 2
+            "https://i.imgur.com/UY8Dvs6.jpeg",  // 16 - Mês 8 Foto 1
+            "https://i.imgur.com/9UCP5fL.jpeg",  // 17 - Mês 8 Foto 2
+            "https://i.imgur.com/ITulY9b.jpeg",  // 18 - Mês 9 Foto 1
+            "https://i.imgur.com/mdW2J8y.jpeg",  // 19 - Mês 9 Foto 2
+            "https://i.imgur.com/IPiG4af.jpeg",  // 20 - Mês 10 Foto 1
+            "https://i.imgur.com/FaqAHzw.jpeg",  // 21 - Mês 10 Foto 2
+            "https://i.imgur.com/AZT54wV.jpeg",  // 22 - Mês 11 Foto 1
+            "https://i.imgur.com/tPb2ExU.jpeg",  // 23 - Mês 11 Foto 2
+            "https://i.imgur.com/ud7PP2Y.jpeg",  // 24 - Mês 12 Foto 1
+            "https://i.imgur.com/jiXj4ie.jpeg",  // 25 - Mês 12 Foto 2
+            "https://i.imgur.com/uEjlJbg.jpeg"   // 26 - Mês 12 Foto 3
+        ];
+
+        // Dados dos meses com as fotos já nos lugares certos
+        const mesesData = [
+            { mes: 1, titulo: "Primeiro Mês 💖", subtitulo: "O início da nossa história", memoria: "Nosso primeiro mês foi mágico! Cada momento ao seu lado era especial e eu sabia que algo incrível estava começando.", fotos: 2, imagens: [imagens[0], imagens[1]] },
+            { mes: 2, titulo: "Segundo Mês 🌸", subtitulo: "Memórias sendo criadas", memoria: "Com apenas 2 meses, nem imaginávamos como nossa história seria, os momentos e passaríamos.", fotos: 2, imagens: [imagens[2], imagens[3]] },
+            { mes: 3, titulo: "Terceiro Mês 🌟", subtitulo: "Bodas de algodão doce.", memoria: "Três meses ao seu lado, vivendo o melhor que a vida poderia me entregar.", fotos: 2, imagens: [imagens[4], imagens[5]] },
+            { mes: 4, titulo: "Quarto Mês 🎉", subtitulo: "Primeiras comemorações", memoria: "Celebramos cada pequena conquista juntos. Sua companhia tornava tudo mais especial.", fotos: 2, imagens: [imagens[6], imagens[7]] },
+            { mes: 5, titulo: "Quinto Mês 🌈", subtitulo: "Aprendendo o que realmente é amar", memoria: "Aos cinco meses, as dificuldados vieram, tornando nosso amor cada vez mais forte.", fotos: 2, imagens: [imagens[8], imagens[9]] },
+            { mes: 6, titulo: "Sexto Mês 🎵", subtitulo: "Nossa sintonia", memoria: "Descobrimos que temos nossa própria sintonia. Até nos silêncios nos entendemos perfeitamente.", fotos: 3, imagens: [imagens[10], imagens[11], imagens[12]] },
+            { mes: 7, titulo: "Sétimo Mês 🌹", subtitulo: "Amor além do namoro", memoria: "Nosso amor e carinho um pelo outro, vai além de qualquer relacionamneto que possamos ter!.", fotos: 2, imagens: [imagens[13], imagens[14]] },
+            { mes: 8, titulo: "Oitavo Mês 🎂", subtitulo: "Tempo que passa rápido", memoria: "O tempo foi passando, e derrepente, 8 meses juntos, colecionando momentos lindos.", fotos: 2, imagens: [imagens[15], imagens[16]] },
+            { mes: 9, titulo: "Nono Mês 📚", subtitulo: "Escrevendo nossa história", memoria: "Cada dia era uma nova página no livro da nossa história, e que história linda estamos escrevendo!", fotos: 2, imagens: [imagens[17], imagens[18]] },
+            { mes: 10, titulo: "Décimo Mês 🎨", subtitulo: "Obras-primas do coração", memoria: "Além de namorados, somos também melhores amigos, parceiros em todas as coisas.", fotos: 2, imagens: [imagens[19], imagens[20]] },
+            { mes: 11, titulo: "Décimo Primeiro Mês 🌠", subtitulo: "Na reta final1", memoria: "11 meses tão especiais, demonstrando nosso carinho, compaixão, amor, parceria, afeto, amizade e respeito.", fotos: 2, imagens: [imagens[21], imagens[22]] },
+            { mes: 12, titulo: "Décimo Segundo Mês 🎊", subtitulo: "Um ano de puro amor!", memoria: "E aqui estamos, completando um ano de pura felicidade! Cada momento ao seu lado valeu a pena e mal posso esperar por todos os anos que ainda virão. Te amo mais do que tudo, me orgulho e admiro o homem incrível que você se tornou nesses 12 meses", fotos: 3, imagens: [imagens[23], imagens[24], imagens[25]] }
+        ];
+
+        function criarCoracoes() {
+            const heartsContainer = document.getElementById('hearts');
+            const colors = ['#ff6b6b', '#ff8e8e', '#ffaaaa', '#ffc4c4'];
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤';
+                heart.classList.add('heart-fall');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                heart.style.fontSize = (Math.random() * 2 + 1) + 'vmin';
+                heartsContainer.appendChild(heart);
+                setTimeout(() => heart.remove(), 5000);
+            }, 300);
+        }
+
+        function mostrarMeses() {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('mesesPage').style.display = 'block';
+            criarNavMeses();
+            mostrarMes(1);
+        }
+
+        function voltarParaCarta() {
+            document.getElementById('mesesPage').style.display = 'none';
+            document.getElementById('mainPage').style.display = 'flex';
+        }
+
+        function criarNavMeses() {
+            const nav = document.getElementById('navMeses');
+            nav.innerHTML = '';
+            mesesData.forEach((mesData, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.textContent = `Mês ${mesData.mes}`;
+                btn.onclick = () => mostrarMes(mesData.mes);
+                if (index === 0) btn.classList.add('active');
+                nav.appendChild(btn);
+            });
+        }
+
+        function mostrarMes(numeroMes) {
+            const mesData = mesesData.find(m => m.mes === numeroMes);
+            const content = document.getElementById('mesesContent');
+            
+            document.querySelectorAll('.nav-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === numeroMes - 1);
+            });
+
+            let fotosHTML = '';
+            for (let i = 0; i < mesData.fotos; i++) {
+                fotosHTML += `<div class="foto-item"><img src="${mesData.imagens[i]}" alt="Foto ${i + 1} do ${numeroMes}º mês"></div>`;
+            }
+
+            content.innerHTML = `
+                <div class="mes-container active">
+                    <div class="mes-header">
+                        <h1 class="mes-title">${mesData.titulo}</h1>
+                        <p class="mes-subtitle">${mesData.subtitulo}</p>
+                    </div>
+                    <div class="coracoes-mes">${'<span class="coracao">❤</span>'.repeat(12)}</div>
+                    <div class="memoria-text"><h3>💕 Nossa Memória</h3><p>${mesData.memoria}</p></div>
+                    <div class="fotos-grid">${fotosHTML}</div>
+                </div>
+            `;
+        }
+
+        window.onload = criarCoracoes;
+    </script>
+</body>
+</html>
